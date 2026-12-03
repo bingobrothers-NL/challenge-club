@@ -322,7 +322,8 @@ function homeView(c) {
   if (goalOf(c, me) > 0) {
     const inRange = t >= c.start && t <= c.finish;
     const dt = inRange ? target(c, me, dayIdx) : 0, done = Number(logsOf(c.id, me)[t] || 0);
-    const behind = targetUntil(c, me, t) - total(c.id, me);
+    const tot = total(c.id, me), yt = targetUntil(c, me, addDays(t, -1)), tt = targetUntil(c, me, t);
+    const behind = tot < yt ? yt - tot : tot > tt ? tt - tot : 0;
     h += `<div class="card"><div class="today">${ring(done, dt || 1, mem(me).color)}<div style="flex:1">
       <div class="eyebrow">VANDAAG</div><div style="font-size:26px;font-weight:900;margin:4px 0">${fmt(done)} <span class="mute" style="font-size:16px">/ ${fmt(dt)}</span></div>
       <div class="sm ${behind > 0 ? '' : 'mute'}" style="color:${behind > 0 ? 'var(--orange)' : ''}">${behind > 0 ? `${fmt(behind)} achter op schema` : behind < 0 ? `${fmt(-behind)} vóór op schema 💪` : 'Precies op schema'}</div></div></div>
@@ -330,10 +331,10 @@ function homeView(c) {
   }
   const ranked = [...ps].sort((a, b) => total(c.id, b.id) / goalOf(c, b.id) - total(c.id, a.id) / goalOf(c, a.id));
   h += `<div class="card"><h2>Klassement</h2>${ranked.map((p, i) => {
-    const tot = total(c.id, p.id), g = goalOf(c, p.id), diff = tot - targetUntil(c, p.id, t);
+    const tot = total(c.id, p.id), g = goalOf(c, p.id), yt = targetUntil(c, p.id, addDays(t, -1)), tt = targetUntil(c, p.id, t), diff = tot < yt ? tot - yt : tot > tt ? tot - tt : 0;
     return `<div class="rank"><span class="pos">${i + 1}</span>${av(p)}<div class="grow"><div class="row" style="margin-bottom:6px"><b>${esc(p.name)}</b><span class="sm"><b>${fmt(tot)}</b> <span class="mute">/ ${fmt(g)}</span></span></div>
-      ${bar(tot, g, p.color, targetUntil(c, p.id, t))}<div class="row" style="margin-top:6px"><span class="xs mute">${Math.round(tot / g * 100)}% · ${streak(c, p.id)} dagen streak</span>
-      <span class="badge ${diff >= 0 ? 'b-ok' : 'b-late'}">${diff >= 0 ? '+' + fmt(diff) : fmt(diff)}</span></div></div></div>`;
+      ${bar(tot, g, p.color, targetUntil(c, p.id, t))}<div class="row" style="margin-top:6px"><span class="xs mute">${Math.round(tot / g * 100)}% · ${streak(c, p.id)} ${streak(c, p.id) === 1 ? 'dag' : 'dagen'} streak</span>
+      <span class="badge ${diff >= 0 ? 'b-ok' : 'b-late'}">${diff > 0 ? '+' + fmt(diff) : diff < 0 ? fmt(diff) : 'op schema'}</span></div></div></div>`;
   }).join('')}</div>`;
   if (goalOf(c, me) > 0) {
     const pct = total(c.id, me) / goalOf(c, me) * 100;
