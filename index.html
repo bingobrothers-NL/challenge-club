@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Challenge Club</title>
+<meta name="theme-color" content="#0a0c0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Challenge Club">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c0a;--card:#141714;--card2:#1b1f1b;--line:#272c27;--text:#f3f5f2;--mute:#8d968c;
+  --neon:#c6ff3d;--neon-d:#9fd61f;--pink:#ff5fa2;--cyan:#4cd7ff;--orange:#ffb03d;--red:#ff5a5a;
+  --r:20px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Archivo,system-ui,-apple-system,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding-bottom:calc(84px + var(--safe-b))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + var(--safe-t)) 16px 16px}
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand small{display:block;font-size:10px;letter-spacing:.22em;color:var(--mute);font-weight:700}
+.brand b{display:block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.brand b span{color:var(--neon)}
+.me{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px 5px 5px;font-weight:700;font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#0a0c0a;font-size:13px;flex:none}
+.av.lg{width:42px;height:42px;font-size:17px}
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.chip.on{background:var(--neon);color:#0a0c0a;border-color:var(--neon)}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.hero{background:radial-gradient(120% 140% at 100% 0%,rgba(198,255,61,.18),transparent 55%),var(--card)}
+.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:800;color:var(--mute);text-transform:uppercase}
+.big{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1;margin:8px 0 4px}
+.big span{font-size:20px;color:var(--mute);font-weight:700;letter-spacing:0}
+h2{font-size:18px;font-weight:800;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:15px;margin:0 0 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mute{color:var(--mute)}.sm{font-size:13px}.xs{font-size:12px}
+.bar{height:10px;border-radius:99px;background:#242924;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--neon);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.55;border-radius:2px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--card2);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em}
+.stat small{font-size:11px;color:var(--mute);font-weight:600}
+/* ranking */
+.rank{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rank:first-of-type{border-top:0;padding-top:4px}
+.pos{width:22px;font-weight:900;color:var(--mute);font-size:14px}
+.rank .grow{flex:1;min-width:0}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.b-ok{background:rgba(198,255,61,.14);color:var(--neon)}
+.b-late{background:rgba(255,176,61,.14);color:var(--orange)}
+/* today */
+.today{display:flex;align-items:center;gap:16px}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:900}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--neon);color:#0a0c0a;font-weight:800;border-radius:14px;padding:14px 18px;font-size:16px;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.sm{padding:9px 12px;font-size:14px;width:auto;border-radius:11px}
+.btn.danger{background:rgba(255,90,90,.12);color:var(--red)}
+/* log */
+.stepper{display:flex;align-items:center;gap:10px;margin:14px 0}
+.stepper button{width:56px;height:56px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:26px;font-weight:700}
+.stepper input{flex:1;min-width:0;text-align:center;font-size:44px;font-weight:900;background:transparent;border:0;outline:0;letter-spacing:-.03em}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.quick button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 0;font-weight:800;font-size:15px}
+.field{display:block;margin:10px 0}
+.field span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px;letter-spacing:.04em}
+.inp{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:0}
+.inp:focus{border-color:var(--neon)}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 4px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 0 var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .d{aspect-ratio:1;border-radius:10px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--mute);font-weight:700;border:1px solid transparent}
+.cal .d b{font-size:13px;color:var(--text)}
+.cal .d.hit{background:rgba(198,255,61,.16);color:var(--neon)}
+.cal .d.part{background:rgba(255,176,61,.12)}
+.cal .d.sel{border-color:var(--neon)}
+.cal .d.fut{opacity:.4}
+.cal .wd{text-align:center;font-size:10px;color:var(--mute);font-weight:800}
+/* medals */
+.medals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.medal{text-align:center;padding:12px 4px;border-radius:14px;background:var(--card2);opacity:.35;filter:grayscale(1)}
+.medal.on{opacity:1;filter:none;background:linear-gradient(160deg,rgba(198,255,61,.2),var(--card2))}
+.medal div{font-size:28px}.medal b{font-size:13px}
+/* feed */
+.compose{display:flex;gap:8px}
+.compose input{flex:1}
+.post{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.post:first-child{border-top:0}
+.post .grow{flex:1;min-width:0}
+.post p{margin:3px 0 8px;line-height:1.4;word-wrap:break-word}
+.post .sys{font-weight:700}
+.reacts{display:flex;gap:6px;flex-wrap:wrap}
+.reacts button{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:13px;font-weight:700}
+.reacts button.on{border-color:var(--neon);background:rgba(198,255,61,.12)}
+/* stats chart */
+.chart{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:12px}
+.chart div{flex:1;border-radius:4px 4px 0 0;background:var(--neon);min-height:2px;position:relative}
+.chart div.goal{background:#2a302a}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 4px;text-align:right;border-top:1px solid var(--line)}
+th{font-size:11px;color:var(--mute);font-weight:800;letter-spacing:.06em;border-top:0}
+td:first-child,th:first-child{text-align:left}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,12,10,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--safe-b));z-index:20}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute);padding:6px 0}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--neon)}
+nav .plus{background:var(--neon);color:#0a0c0a!important;width:52px;height:52px;border-radius:18px;margin:-14px auto 0;justify-content:center;box-shadow:0 8px 24px rgba(198,255,61,.3)}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:20px 18px calc(24px + var(--safe-b));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translateX(-50%);background:var(--neon);color:#0a0c0a;font-weight:800;padding:12px 18px;border-radius:14px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:up .25s;max-width:90vw;text-align:center}
+.who{display:grid;gap:10px;margin-top:14px}
+.who button{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;font-weight:800;font-size:17px;text-align:left}
+.empty{text-align:center;padding:24px 8px;color:var(--mute)}
+.conn{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);font-weight:700}
+.conn i{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.conn.ok i{background:var(--neon)}
+.welcome{min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.welcome h1{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:.95;margin:0}
+.welcome h1 span{color:var(--neon)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list-item:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav id="nav" hidden><div class="in">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-tab="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Feed</button>
+  <button data-tab="log" class="plus" aria-label="Loggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+  <button data-tab="club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Club</button>
+</div></nav>
+<script>
+'use strict';
+const DB = 'https://challenge-club-8af62-default-rtdb.europe-west1.firebasedatabase.app';
+const COLORS = ['#c6ff3d','#ff5fa2','#4cd7ff','#ffb03d','#b78cff','#ff7a59','#5fffc2','#ffe14d'];
+const REACTS = ['🔥','💪','👏','😂'];
+const MEDALS = [[25,'🥉'],[50,'🥈'],[75,'🥇'],[100,'🏆']];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('nl-NL');
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
+const addDays = (d, i) => new Date(Date.parse(d + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10);
+const diffDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const dayLabel = d => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', {weekday:'short', day:'numeric', month:'short'});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ago = ts => { const s = (Date.now() - ts) / 1000; if (s < 60) return 'zojuist'; if (s < 3600) return Math.floor(s/60) + ' min'; if (s < 86400) return Math.floor(s/3600) + ' u'; return new Date(ts).toLocaleDateString('nl-NL', {day:'numeric', month:'short'}); };
+
+/* ---------- state ---------- */
+const qs = new URLSearchParams(location.search);
+let club = (qs.get('club') || localStorage.getItem('cc-club') || '').trim();
+if (club && !/^[A-Za-z0-9_-]{20,80}$/.test(club)) club = '';
+if (club) {
+  localStorage.setItem('cc-club', club);
+  if (qs.get('club') !== club) history.replaceState(null, '', location.pathname + '?club=' + club);
+}
+let me = localStorage.getItem('cc-me') || '';
+let S = {};
+let loaded = false, online = false;
+let ui = { tab: 'home', cid: localStorage.getItem('cc-cid') || '', logDate: todayStr(), logPerson: '', amount: 0, statsMode: 'day' };
+
+const members = () => Object.entries(S.members || {}).map(([id, m]) => ({id, ...m})).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+const challenges = () => Object.entries(S.challenges || {}).map(([id, c]) => ({id, ...c})).sort((a, b) => (b.created || 0) - (a.created || 0));
+const active = () => challenges().filter(c => !c.archived);
+const ch = () => (S.challenges || {})[ui.cid] ? {id: ui.cid, ...S.challenges[ui.cid]} : null;
+const mem = id => (S.members || {})[id] || {name: '?', color: '#888'};
+const logsOf = (cid, mid) => ((S.logs || {})[cid] || {})[mid] || {};
+const total = (cid, mid) => Object.values(logsOf(cid, mid)).reduce((a, b) => a + Number(b || 0), 0);
+const goalOf = (c, mid) => Number((c.goals || {})[mid] || 0);
+const daysOf = c => diffDays(c.start, c.finish) + 1;
+const participants = c => members().filter(m => goalOf(c, m.id) > 0);
+
+function target(c, mid, i) { // target for day index i
+  const g = goalOf(c, mid), n = daysOf(c);
+  if (Array.isArray(c.plan) && c.plan.length === n) {
+    const sum = c.plan.reduce((a, b) => a + b, 0);
+    const cum = k => Math.round(c.plan.slice(0, k).reduce((a, b) => a + b, 0) * g / sum);
+    return cum(i + 1) - cum(i);
+  }
+  return Math.round((i + 1) * g / n) - Math.round(i * g / n);
+}
+function targetUntil(c, mid, date) { // cumulative target up to and including date
+  const n = daysOf(c), k = Math.max(0, Math.min(n, diffDays(c.start, date) + 1));
+  let s = 0; for (let i = 0; i < k; i++) s += target(c, mid, i); return s;
+}
+function streak(c, mid) {
+  const L = logsOf(c.id, mid); let d = todayStr(); if (!L[d]) d = addDays(d, -1);
+  let n = 0; while (d >= c.start && Number(L[d]) > 0) { n++; d = addDays(d, -1); } return n;
+}
+function teamStreak(c) {
+  const ps = participants(c); if (!ps.length) return 0;
+  let d = todayStr(); if (!ps.every(p => Number(logsOf(c.id, p.id)[d]) > 0)) d = addDays(d, -1);
+  let n = 0; while (d >= c.start && ps.every(p => Number(logsOf(c.id, p.id)[d]) > 0)) { n++; d = addDays(d, -1); } return n;
+}
+
+/* ---------- firebase rest + realtime ---------- */
+function setPath(obj, path, val) {
+  const parts = path.split('/').filter(Boolean);
+  if (!parts.length) return (val && typeof val === 'object') ? val : {};
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || o[parts[i]] === null) o[parts[i]] = {}; o = o[parts[i]]; }
+  const k = parts[parts.length - 1];
+  if (val === null || val === undefined) delete o[k]; else o[k] = val;
+  return obj;
+}
+const url = p => DB + '/clubs/' + club + p + '.json';
+async function write(path, val) {
+  S = setPath(S, path, val === undefined ? null : JSON.parse(JSON.stringify(val)));
+  render();
+  try {
+    const r = await fetch(url(path), {method: val === null ? 'DELETE' : 'PUT', headers: {'Content-Type': 'application/json'}, body: val === null ? undefined : JSON.stringify(val)});
+    if (!r.ok) throw Error(r.status);
+  } catch (e) { toast('Niet opgeslagen — check je verbinding'); }
+}
+let es;
+function connect() {
+  if (es) es.close();
+  es = new EventSource(url(''));
+  es.addEventListener('put', e => { const {path, data} = JSON.parse(e.data); S = setPath(S, path, data); loaded = true; online = true; render(); });
+  es.addEventListener('patch', e => { const {path, data} = JSON.parse(e.data); for (const [k, v] of Object.entries(data || {})) S = setPath(S, path + '/' + k, v); render(); });
+  es.addEventListener('keep-alive', () => { if (!online) { online = true; render(); } });
+  es.addEventListener('cancel', () => { online = false; render(); });
+  es.onerror = () => { online = false; render(); };
+  es.onopen = () => { online = true; };
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && club && (!es || es.readyState === 2)) connect(); });
+
+/* ---------- ui helpers ---------- */
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function sheet(html, onMount) {
+  closeSheet();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'sheet';
+  bg.innerHTML = '<div class="sheet">' + html + '</div>';
+  bg.addEventListener('click', e => { if (e.target === bg) closeSheet(); });
+  document.body.appendChild(bg); onMount && onMount(bg);
+}
+function closeSheet() { $('#sheet')?.remove(); }
+const av = (m, cls = '') => `<span class="av ${cls}" style="background:${esc(m.color)}">${esc((m.name || '?')[0].toUpperCase())}</span>`;
+const bar = (v, max, color, mark) => `<div class="bar">${mark != null && max ? `<span class="mark" style="left:${Math.min(100, mark / max * 100)}%"></span>` : ''}<i style="width:${max ? Math.min(100, v / max * 100) : 0}%;background:${color || 'var(--neon)'}"></i></div>`;
+function ring(v, max, color) {
+  const r = 36, c = 2 * Math.PI * r, p = max ? Math.min(1, v / max) : 0;
+  return `<div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#242924" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" style="transition:stroke-dashoffset .6s"/></svg><b>${Math.round(p * 100)}%</b></div>`;
+}
+
+/* ---------- render ---------- */
+let pending = false;
+function render() {
+  const f = document.activeElement;
+  if (f && f.matches && f.matches('input,textarea,select') && !$('#sheet')) { pending = true; return; }
+  pending = false;
+  const app = $('#app');
+  if (!club) { $('#nav').hidden = true; app.innerHTML = welcomeView(); return; }
+  if (!loaded) { $('#nav').hidden = true; app.innerHTML = '<div class="welcome"><div class="mute">Laden…</div></div>'; return; }
+  if (!me || !(S.members || {})[me]) { $('#nav').hidden = true; app.innerHTML = whoView(); return; }
+  if (!ch()) { ui.cid = active()[0]?.id || challenges()[0]?.id || ''; }
+  $('#nav').hidden = false;
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  const m = mem(me);
+  let html = `<div class="top"><div class="brand"><small>TRAIN TOGETHER · GET STRONGER</small><b>CHALLENGE <span>CLUB</span></b></div>
+    <button class="me" data-act="who">${av(m)}${esc(m.name)}</button></div>`;
+  const list = active();
+  if (list.length > 1 || ui.tab === 'stats') html += `<div class="chips">${challenges().filter(c => !c.archived || c.id === ui.cid).map(c => `<button class="chip ${c.id === ui.cid ? 'on' : ''}" data-cid="${c.id}">${esc(c.name)}</button>`).join('')}</div>`;
+  const c = ch();
+  if (!c && ui.tab !== 'club') html += `<div class="card empty">Nog geen challenge.<br><br><button class="btn" data-act="newch">Start een challenge</button></div>`;
+  else html += ({home: homeView, log: logView, feed: feedView, stats: statsView, club: clubView})[ui.tab](c);
+  html += `<div style="text-align:center;margin-top:8px"><span class="conn ${online ? 'ok' : ''}"><i></i>${online ? 'Live verbonden' : 'Offline — opnieuw verbinden…'}</span></div>`;
+  app.innerHTML = html;
+}
+
+function welcomeView() {
+  return `<div class="welcome"><div class="eyebrow">TRAIN TOGETHER · GET STRONGER</div>
+  <h1>CHALLENGE<br><span>CLUB</span></h1>
+  <p class="mute">Open de uitnodigingslink die je van je club hebt gekregen om mee te doen.</p>
+  <button class="btn ghost" data-act="createclub">Of start een nieuwe club</button></div>`;
+}
+function whoView() {
+  return `<div class="welcome" style="text-align:left"><div class="eyebrow">WELKOM BIJ DE CLUB</div><h1 style="font-size:36px">Wie ben <span>jij?</span></h1>
+  <div class="who">${members().map(m => `<button data-me="${m.id}">${av(m, 'lg')}${esc(m.name)}</button>`).join('')}
+  <button data-act="addmember" style="color:var(--mute)"><span class="av lg" style="background:var(--card);border:1px dashed var(--line);color:var(--mute)">+</span>Ik sta er niet tussen</button></div></div>`;
+}
+
+function homeView(c) {
+  const ps = participants(c), t = todayStr(), unit = c.unit || 'reps';
+  const teamTotal = ps.reduce((s, p) => s + total(c.id, p.id), 0), teamGoal = ps.reduce((s, p) => s + goalOf(c, p.id), 0);
+  const dayIdx = diffDays(c.start, t), n = daysOf(c);
+  const daysLeft = Math.max(0, diffDays(t, c.finish) + (t < c.start ? 0 : 1));
+  const status = t < c.start ? `Start ${dayLabel(c.start)}` : t > c.finish ? 'Afgerond' : `Dag ${dayIdx + 1} van ${n}`;
+  let h = `<div class="card hero"><div class="row"><div class="eyebrow">${esc(c.name)}</div><span class="badge b-ok">${status}</span></div>
+    <div class="big">${fmt(teamTotal)} <span>/ ${fmt(teamGoal)} ${esc(unit)}</span></div>
+    <div class="mute sm" style="margin-bottom:12px">Gezamenlijk doel · ${teamGoal ? Math.round(teamTotal / teamGoal * 100) : 0}%</div>
+    ${bar(teamTotal, teamGoal, null, ps.reduce((s, p) => s + targetUntil(c, p.id, t), 0))}
+    <div class="stats3"><div class="stat"><b>${daysLeft}</b><small>dagen te gaan</small></div><div class="stat"><b>${teamStreak(c)}🔥</b><small>team-streak</small></div><div class="stat"><b>${fmt(Math.max(0, teamGoal - teamTotal))}</b><small>nog te gaan</small></div></div></div>`;
+  if (goalOf(c, me) > 0) {
+    const inRange = t >= c.start && t <= c.finish;
+    const dt = inRange ? target(c, me, dayIdx) : 0, done = Number(logsOf(c.id, me)[t] || 0);
+    const behind = targetUntil(c, me, t) - total(c.id, me);
+    h += `<div class="card"><div class="today">${ring(done, dt || 1, mem(me).color)}<div style="flex:1">
+      <div class="eyebrow">VANDAAG</div><div style="font-size:26px;font-weight:900;margin:4px 0">${fmt(done)} <span class="mute" style="font-size:16px">/ ${fmt(dt)}</span></div>
+      <div class="sm ${behind > 0 ? '' : 'mute'}" style="color:${behind > 0 ? 'var(--orange)' : ''}">${behind > 0 ? `${fmt(behind)} achter op schema` : behind < 0 ? `${fmt(-behind)} vóór op schema 💪` : 'Precies op schema'}</div></div></div>
+      <div style="margin-top:14px"><button class="btn" data-tab="log">+ ${esc(unit)} loggen</button></div></div>`;
+  }
+  const ranked = [...ps].sort((a, b) => total(c.id, b.id) / goalOf(c, b.id) - total(c.id, a.id) / goalOf(c, a.id));
+  h += `<div class="card"><h2>Klassement</h2>${ranked.map((p, i) => {
+    const tot = total(c.id, p.id), g = goalOf(c, p.id), diff = tot - targetUntil(c, p.id, t);
+    return `<div class="rank"><span class="pos">${i + 1}</span>${av(p)}<div class="grow"><div class="row" style="margin-bottom:6px"><b>${esc(p.name)}</b><span class="sm"><b>${fmt(tot)}</b> <span class="mute">/ ${fmt(g)}</span></span></div>
+      ${bar(tot, g, p.color, targetUntil(c, p.id, t))}<div class="row" style="margin-top:6px"><span class="xs mute">${Math.round(tot / g * 100)}% · ${streak(c, p.id)} dagen streak</span>
+      <span class="badge ${diff >= 0 ? 'b-ok' : 'b-late'}">${diff >= 0 ? '+' + fmt(diff) : fmt(diff)}</span></div></div></div>`;
+  }).join('')}</div>`;
+  if (goalOf(c, me) > 0) {
+    const pct = total(c.id, me) / goalOf(c, me) * 100;
+    h += `<div class="card"><h2>Jouw medailles</h2><div class="medals">${MEDALS.map(([p, e]) => `<div class="medal ${pct >= p ? 'on' : ''}"><div>${e}</div><b>${p}%</b></div>`).join('')}</div></div>`;
+  }
+  const latest = feedItems().slice(0, 3);
+  if (latest.length) h += `<div class="card"><div class="row"><h2 style="margin:0">Laatste activiteit</h2><button class="sm" style="color:var(--neon);font-weight:700" data-tab="feed">Alles</button></div><div style="margin-top:6px">${latest.map(postHtml).join('')}</div></div>`;
+  return h;
+}
+
+function logView(c) {
+  const ps = participants(c); if (!ui.logPerson || !ps.find(p => p.id === ui.logPerson)) ui.logPerson = ps.find(p => p.id === me) ? me : ps[0]?.id;
+  const pid = ui.logPerson, unit = c.unit || 'reps';
+  if (ui.logDate < c.start || ui.logDate > c.finish) ui.logDate = todayStr() >= c.start && todayStr() <= c.finish ? todayStr() : c.start;
+  const L = logsOf(c.id, pid), cur = Number(L[ui.logDate] || 0), idx = diffDays(c.start, ui.logDate), dt = target(c, pid, idx);
+  let h = `<div class="card"><h2>${esc(unit[0].toUpperCase() + unit.slice(1))} loggen</h2>
+    ${ps.length > 1 ? `<div class="seg">${ps.map(p => `<button class="${p.id === pid ? 'on' : ''}" data-lp="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : ''}
+    <div class="row sm"><span class="mute">${dayLabel(ui.logDate)}</span><span>Al gedaan: <b>${fmt(cur)}</b> / ${fmt(dt)}</span></div>
+    <div class="stepper"><button data-step="-5">−</button><input id="amount" type="number" inputmode="numeric" min="0" value="${ui.amount || ''}" placeholder="0"><button data-step="5">+</button></div>
+    <div class="quick">${[10, 20, 25, 50].map(n => `<button data-quick="${n}">+${n}</button>`).join('')}</div>
+    <button class="btn" data-act="add">Toevoegen</button>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost sm" style="flex:1" data-act="setday">Dagtotaal corrigeren</button>${pid !== me ? `<span class="xs mute" style="flex:1">Je logt voor ${esc(mem(pid).name)}</span>` : ''}</div></div>`;
+  // calendar
+  const first = new Date(c.start + 'T12:00:00').getDay(), offset = (first + 6) % 7, n = daysOf(c), t = todayStr();
+  h += `<div class="card"><div class="row"><h2 style="margin:0">Kalender</h2><span class="xs mute">tik op een dag</span></div><div class="cal" style="margin-top:12px">${['ma','di','wo','do','vr','za','zo'].map(d => `<div class="wd">${d}</div>`).join('')}${'<div></div>'.repeat(offset)}
+    ${Array.from({length: n}, (_, i) => { const d = addDays(c.start, i), v = Number(L[d] || 0), tg = target(c, pid, i);
+      return `<button class="d ${v >= tg && tg ? 'hit' : v > 0 ? 'part' : ''} ${d === ui.logDate ? 'sel' : ''} ${d > t ? 'fut' : ''}" data-day="${d}"><b>${Number(d.slice(8))}</b>${v ? fmt(v) : tg}</button>`; }).join('')}</div>
+    <div class="legend"><span><i class="dot" style="background:var(--neon)"></i>doel gehaald</span><span><i class="dot" style="background:var(--orange)"></i>deels</span><span>grijs getal = dagdoel</span></div></div>`;
+  // tests
+  const test = ((S.tests || {})[c.id] || {})[pid] || {};
+  h += `<div class="card"><h2>Max-test</h2><p class="sm mute" style="margin-top:-6px">Zoveel mogelijk nette herhalingen achter elkaar — aan het begin en aan het eind.</p>
+    <div class="row" style="gap:10px"><label class="field" style="flex:1"><span>BEGIN</span><input class="inp" id="tbegin" type="number" inputmode="numeric" value="${test.begin ?? ''}"></label>
+    <label class="field" style="flex:1"><span>EIND</span><input class="inp" id="tend" type="number" inputmode="numeric" value="${test.end ?? ''}"></label></div>
+    ${test.begin > 0 && test.end != null ? `<p style="font-weight:800;color:var(--neon)">${test.end >= test.begin ? '+' : ''}${Math.round((test.end / test.begin - 1) * 100)}% verbetering</p>` : ''}
+    <button class="btn ghost" data-act="tests">Test opslaan</button></div>`;
+  return h;
+}
+
+function feedItems() { return Object.entries(S.feed || {}).map(([id, p]) => ({id, ...p})).sort((a, b) => (b.ts || 0) - (a.ts || 0)); }
+function postHtml(p) {
+  const m = mem(p.by), cname = (S.challenges || {})[p.cid]?.name, unit = (S.challenges || {})[p.cid]?.unit || 'reps';
+  let body = p.type === 'log' ? `<span class="sys">deed ${fmt(p.n)} ${esc(unit)} 💪</span>${cname && active().length > 1 ? ` <span class="mute xs">· ${esc(cname)}</span>` : ''}`
+    : p.type === 'medal' ? `<span class="sys">haalde ${p.n}% van het doel ${MEDALS.find(x => x[0] === p.n)?.[1] || ''}</span>`
+    : p.type === 'test' ? `<span class="sys">deed een max-test: ${fmt(p.n)} achter elkaar</span>` : esc(p.text);
+  const R = p.reactions || {};
+  return `<div class="post">${av(m)}<div class="grow"><div class="row"><b>${esc(m.name)}</b><span class="xs mute">${ago(p.ts)}</span></div><p>${body}</p>
+    <div class="reacts">${REACTS.map(e => { const who = Object.keys(R).filter(k => R[k] === e); return `<button class="${R[me] === e ? 'on' : ''}" data-react="${p.id}" data-e="${e}">${e}${who.length ? ' ' + who.length : ''}</button>`; }).join('')}
+    ${p.by === me ? `<button data-del="${p.id}" style="margin-left:auto;color:var(--mute)">verwijder</button>` : ''}</div></div></div>`;
+}
+function feedView() {
+  const items = feedItems().slice(0, 150);
+  return `<div class="card"><h2>Feed</h2><div class="compose"><input class="inp" id="msg" maxlength="400" placeholder="Moedig de club aan…"><button class="btn sm" data-act="post">Plaats</button></div></div>
+    <div class="card">${items.length ? items.map(postHtml).join('') : '<div class="empty">Nog geen berichten. Trap af! 🔥</div>'}</div>`;
+}
+
+function statsView(c) {
+  const ps = participants(c), t = todayStr(), n = daysOf(c), unit = c.unit || 'reps';
+  const lastIdx = Math.min(n - 1, Math.max(0, diffDays(c.start, t)));
+  let h = `<div class="card"><h2>Per persoon</h2><table><tr><th></th><th>TOTAAL</th><th>BESTE DAG</th><th>GEM.</th><th>TEST</th></tr>
+    ${ps.map(p => { const L = logsOf(c.id, p.id), vals = Object.values(L).map(Number), tot = total(c.id, p.id), best = Math.max(0, ...vals);
+      const tt = ((S.tests || {})[c.id] || {})[p.id] || {}, imp = tt.begin > 0 && tt.end != null ? (tt.end >= tt.begin ? '+' : '') + Math.round((tt.end / tt.begin - 1) * 100) + '%' : (tt.begin ?? '–');
+      return `<tr><td><span class="dot" style="background:${esc(p.color)}"></span><b>${esc(p.name)}</b></td><td><b>${fmt(tot)}</b></td><td>${fmt(best)}</td><td>${fmt(Math.round(tot / (lastIdx + 1)))}</td><td>${imp}</td></tr>`; }).join('')}</table></div>`;
+  ps.forEach(p => {
+    const L = logsOf(c.id, p.id); const vals = Array.from({length: n}, (_, i) => ({v: Number(L[addDays(c.start, i)] || 0), g: target(c, p.id, i), fut: i > lastIdx}));
+    const max = Math.max(1, ...vals.map(x => Math.max(x.v, x.g)));
+    h += `<div class="card"><div class="row"><h3>${esc(p.name)}</h3><span class="xs mute">${esc(unit)} per dag</span></div><div class="chart">${vals.map(x => x.v ? `<div style="height:${x.v / max * 100}%;background:${esc(p.color)}" title="${x.v}"></div>` : `<div class="goal" style="height:${x.g / max * 100}%;opacity:${x.fut ? .5 : 1}"></div>`).join('')}</div>
+      <div class="legend"><span><i class="dot" style="background:${esc(p.color)}"></i>gedaan</span><span><i class="dot" style="background:#2a302a"></i>dagdoel</span></div></div>`;
+  });
+  return h;
+}
+
+function clubView() {
+  const link = location.origin + location.pathname + '?club=' + club;
+  let h = `<div class="card"><h2>Leden uitnodigen</h2><p class="sm mute" style="margin-top:-6px">Stuur deze link via WhatsApp. Iedereen met de link kan meedoen en scores aanpassen.</p>
+    <button class="btn" data-act="share">Deel uitnodigingslink</button></div>`;
+  h += `<div class="card"><h2>Challenges</h2>${challenges().map(c => `<div class="list-item"><div style="flex:1"><b>${esc(c.name)}</b><div class="xs mute">${dayLabel(c.start)} – ${dayLabel(c.finish)} · ${esc(c.unit || 'reps')}${c.archived ? ' · archief' : ''}</div></div><button class="btn ghost sm" data-editch="${c.id}">Bewerk</button></div>`).join('') || '<div class="mute sm">Nog geen challenges.</div>'}
+    <div style="margin-top:12px"><button class="btn" data-act="newch">+ Nieuwe challenge</button></div><p class="xs mute">Je kunt meerdere challenges tegelijk doen, bijvoorbeeld push-ups én kilometers wandelen.</p></div>`;
+  h += `<div class="card"><h2>Leden</h2>${members().map(m => `<div class="list-item">${av(m)}<b style="flex:1">${esc(m.name)}${m.id === me ? ' <span class="mute xs">(jij)</span>' : ''}</b><button class="btn ghost sm" data-editm="${m.id}">Bewerk</button></div>`).join('')}
+    <div style="margin-top:12px"><button class="btn ghost" data-act="addmember">+ Lid toevoegen</button></div></div>`;
+  h += `<div class="card"><h2>Dagelijkse herinnering</h2><p class="sm mute" style="margin-top:-6px">Zet een terugkerende melding in je agenda (iPhone of Google). Werkt ook als de app dicht is.</p>
+    <div class="row" style="gap:10px"><input class="inp" id="remtime" type="time" value="09:00" style="flex:1"><button class="btn sm" data-act="reminder">Toevoegen aan agenda</button></div></div>`;
+  h += `<div class="card"><h2>Op je beginscherm</h2><p class="sm mute" style="margin:0">iPhone: open deze pagina in <b>Safari</b> → deel-knop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p></div>`;
+  return h;
+}
+
+/* ---------- sheets ---------- */
+function memberSheet(id) {
+  const m = id ? mem(id) : {name: '', color: COLORS[members().length % COLORS.length]};
+  sheet(`<h2>${id ? 'Lid bewerken' : 'Lid toevoegen'}</h2><label class="field"><span>NAAM</span><input class="inp" id="mname" maxlength="24" value="${esc(m.name)}"></label>
+    <div class="field"><span>KLEUR</span><div style="display:flex;gap:10px;flex-wrap:wrap">${COLORS.map(col => `<button class="av lg mcol" data-col="${col}" style="background:${col};outline:${col === m.color ? '3px solid #fff' : 'none'};outline-offset:2px"></button>`).join('')}</div></div>
+    <button class="btn" id="msave" style="margin-top:12px">Opslaan</button>`, bg => {
+    let color = m.color;
+    bg.querySelectorAll('.mcol').forEach(b => b.onclick = () => { color = b.dataset.col; bg.querySelectorAll('.mcol').forEach(x => x.style.outline = x === b ? '3px solid #fff' : 'none'); });
+    bg.querySelector('#msave').onclick = () => {
+      const name = bg.querySelector('#mname').value.trim(); if (!name) return toast('Vul een naam in');
+      const mid = id || name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 16) + '-' + uid().slice(-4);
+      write('/members/' + mid, {name, color, order: id ? (m.order ?? 0) : members().length});
+      if (!id) { active().forEach(c => write('/challenges/' + c.id + '/goals/' + mid, Math.max(...Object.values(c.goals || {0: 100})))); if (!me || !(S.members || {})[me]) { me = mid; localStorage.setItem('cc-me', me); } }
+      closeSheet(); render();
+    };
+  });
+}
+function challengeSheet(id) {
+  const t = todayStr(), y = t.slice(0, 4), mo = t.slice(5, 7);
+  const nextMonth = addDays(new Date(Date.UTC(+y, +mo, 1)).toISOString().slice(0, 10), 0);
+  const endNext = new Date(Date.UTC(+y, +mo + 1, 0)).toISOString().slice(0, 10);
+  const c = id ? {id, ...S.challenges[id]} : {name: '', unit: 'push-ups', start: nextMonth, finish: endNext, goals: {}};
+  const mlist = members();
+  sheet(`<h2>${id ? 'Challenge bewerken' : 'Nieuwe challenge'}</h2>
+    <label class="field"><span>NAAM</span><input class="inp" id="cname" maxlength="40" value="${esc(c.name)}" placeholder="Bijv. Januari Squat Challenge"></label>
+    <label class="field"><span>EENHEID</span><input class="inp" id="cunit" maxlength="20" value="${esc(c.unit || '')}" list="units"><datalist id="units"><option>push-ups</option><option>squats</option><option>km</option><option>minuten</option><option>sit-ups</option><option>burpees</option></datalist></label>
+    <div class="row" style="gap:10px"><label class="field" style="flex:1"><span>START</span><input class="inp" id="cstart" type="date" value="${c.start}"></label><label class="field" style="flex:1"><span>EINDE</span><input class="inp" id="cend" type="date" value="${c.finish}"></label></div>
+    <div class="field"><span>DOEL PER PERSOON (0 = doet niet mee)</span>${mlist.map(m => `<div class="row" style="margin:6px 0"><span>${av(m)} <b style="margin-left:6px">${esc(m.name)}</b></span><input class="inp cgoal" data-m="${m.id}" type="number" inputmode="numeric" min="0" style="width:110px" value="${goalOf(c, m.id) || (id ? 0 : '')}"></div>`).join('')}</div>
+    <button class="btn" id="csave">Opslaan</button>
+    ${id ? `<hr><button class="btn ghost" id="carch">${c.archived ? 'Terugzetten uit archief' : 'Naar archief'}</button>` : ''}`, bg => {
+    bg.querySelector('#csave').onclick = () => {
+      const name = bg.querySelector('#cname').value.trim(), unit = bg.querySelector('#cunit').value.trim() || 'reps';
+      const start = bg.querySelector('#cstart').value, finish = bg.querySelector('#cend').value, goals = {};
+      bg.querySelectorAll('.cgoal').forEach(i => { const v = parseInt(i.value, 10); if (v > 0) goals[i.dataset.m] = v; });
+      if (!name || !start || !finish || finish < start) return toast('Check naam en datums');
+      if (diffDays(start, finish) > 366) return toast('Maximaal een jaar');
+      if (!Object.keys(goals).length) return toast('Geef minstens één doel op');
+      const cid = id || uid();
+      const data = {...(id ? S.challenges[id] : {created: Date.now()}), name, unit, start, finish, goals};
+      if (id && data.plan && data.plan.length !== diffDays(start, finish) + 1) delete data.plan;
+      write('/challenges/' + cid, data); ui.cid = cid; localStorage.setItem('cc-cid', cid); ui.tab = 'home'; closeSheet(); render(); toast(id ? 'Opgeslagen' : 'Challenge gestart! 🔥');
+    };
+    const a = bg.querySelector('#carch'); if (a) a.onclick = () => { write('/challenges/' + id + '/archived', c.archived ? null : true); closeSheet(); };
+  });
+}
+
+/* ---------- actions ---------- */
+async function addLog(setMode) {
+  const c = ch(), pid = ui.logPerson, d = ui.logDate, el = $('#amount');
+  const n = parseInt(el?.value, 10);
+  if (!Number.isInteger(n) || n < 0 || (!setMode && n === 0)) return toast('Vul een aantal in');
+  const before = total(c.id, pid), cur = Number(logsOf(c.id, pid)[d] || 0), next = setMode ? n : cur + n;
+  if (next > 100000) return toast('Dat is wel héél veel 😅');
+  await write(`/logs/${c.id}/${pid}/${d}`, next || null);
+  if (!setMode) write('/feed/' + uid(), {type: 'log', by: pid, cid: c.id, n, ts: Date.now()});
+  const after = before - cur + next, g = goalOf(c, pid);
+  MEDALS.forEach(([p]) => { if (before < g * p / 100 && after >= g * p / 100) write('/feed/' + uid(), {type: 'medal', by: pid, cid: c.id, n: p, ts: Date.now() + 1}); });
+  ui.amount = 0; el.value = ''; el.blur();
+  toast(setMode ? 'Dagtotaal aangepast' : `+${n} gelogd 💪`);
+  if (!setMode && pid === me) { ui.tab = 'home'; window.scrollTo(0, 0); }
+  render();
+}
+function downloadIcs() {
+  const time = ($('#remtime')?.value || '09:00').replace(':', '');
+  const start = todayStr().replace(/-/g, '');
+  const link = location.origin + location.pathname + '?club=' + club;
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Challenge Club//NL','BEGIN:VEVENT','UID:' + uid() + '@challengeclub',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+    'DTSTART;TZID=Europe/Amsterdam:' + start + 'T' + time + '00', 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
+    'SUMMARY:Challenge Club 💪 Tijd voor je dagelijkse challenge!', 'DESCRIPTION:Log je score: ' + link, 'URL:' + link,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Challenge Club','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'challenge-club-herinnering.ics'; a.click();
+  toast('Open het bestand om de herinnering toe te voegen');
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { ui.tab = d.tab; closeSheet(); render(); window.scrollTo(0, 0); return; }
+  if (d.cid) { ui.cid = d.cid; localStorage.setItem('cc-cid', d.cid); render(); return; }
+  if (d.me) { me = d.me; localStorage.setItem('cc-me', me); closeSheet(); render(); return; }
+  if (d.lp) { ui.logPerson = d.lp; render(); return; }
+  if (d.day) { ui.logDate = d.day; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (d.step || d.quick) { const el = $('#amount'); const v = Math.max(0, (parseInt(el.value, 10) || 0) + Number(d.step || d.quick)); el.value = v || ''; ui.amount = v; return; }
+  if (d.react) { const cur = (S.feed?.[d.react]?.reactions || {})[me]; write(`/feed/${d.react}/reactions/${me}`, cur === d.e ? null : d.e); return; }
+  if (d.del) { write('/feed/' + d.del, null); return; }
+  if (d.editch) return challengeSheet(d.editch);
+  if (d.editm) return memberSheet(d.editm);
+  switch (d.act) {
+    case 'who': return sheet(`<h2>Wie ben jij?</h2><div class="who">${members().map(m => `<button data-me="${m.id}">${av(m, 'lg')}${esc(m.name)}</button>`).join('')}</div>`);
+    case 'add': return addLog(false);
+    case 'setday': return addLog(true);
+    case 'post': { const el = $('#msg'), text = el.value.trim(); if (!text) return; el.value = ''; el.blur(); write('/feed/' + uid(), {type: 'msg', by: me, text, ts: Date.now()}); return; }
+    case 'tests': { const c = ch(), pid = ui.logPerson, t = {}; for (const [k, id] of [['begin', '#tbegin'], ['end', '#tend']]) { const v = $(id).value; if (v !== '') { const n = parseInt(v, 10); if (!(n >= 0)) return toast('Ongeldige test'); t[k] = n; } }
+      const old = ((S.tests || {})[c.id] || {})[pid] || {}; document.activeElement.blur(); write(`/tests/${c.id}/${pid}`, t);
+      const nv = t.end != null && t.end !== old.end ? t.end : t.begin != null && t.begin !== old.begin ? t.begin : null;
+      if (nv != null) write('/feed/' + uid(), {type: 'test', by: pid, cid: c.id, n: nv, ts: Date.now()}); toast('Test opgeslagen'); return; }
+    case 'share': { const link = location.origin + location.pathname + '?club=' + club, text = 'Doe mee met onze Challenge Club 💪🔥';
+      if (navigator.share) navigator.share({title: 'Challenge Club', text, url: link}).catch(() => {}); else navigator.clipboard.writeText(link).then(() => toast('Link gekopieerd'), () => sheet(`<h2>Uitnodigingslink</h2><input class="inp" value="${esc(link)}" readonly onclick="this.select()">`)); return; }
+    case 'newch': return challengeSheet();
+    case 'addmember': return memberSheet();
+    case 'reminder': return downloadIcs();
+    case 'createclub': {
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(18)), x => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 56]).join('');
+      location.search = '?club=' + code; return; }
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'amount') ui.amount = parseInt(e.target.value, 10) || 0; });
+document.addEventListener('focusout', () => setTimeout(() => { if (pending && !document.activeElement?.matches?.('input,textarea,select')) render(); }, 50));
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'msg') $('[data-act=post]').click(); if (e.target.id === 'amount') addLog(false); } });
+
+render();
+if (club) { connect(); setTimeout(() => { if (!loaded) { loaded = true; render(); } }, 6000); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
