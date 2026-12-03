@@ -303,7 +303,7 @@ function welcomeView() {
   <button class="btn ghost" data-act="createclub">Of start een nieuwe club</button></div>`;
 }
 function whoView() {
-  return `<div class="welcome" style="text-align:left"><div class="eyebrow">WELKOM BIJ DE CLUB</div><h1 style="font-size:36px">Wie ben <span>jij?</span></h1>
+  return `<div class="welcome" style="text-align:left"><div class="eyebrow">WELKOM BIJ DE CLUB</div><h1 style="font-size:36px">Wie ben <span>jij?</span></h1><p class="sm mute" style="margin:0">Kies goed: daarna kun je alleen nog je eigen scores aanpassen.</p>
   <div class="who">${members().map(m => `<button data-me="${m.id}">${av(m, 'lg')}${esc(m.name)}</button>`).join('')}
   <button data-act="addmember" style="color:var(--mute)"><span class="av lg" style="background:var(--card);border:1px dashed var(--line);color:var(--mute)">+</span>Ik sta er niet tussen</button></div></div>`;
 }
@@ -346,17 +346,17 @@ function homeView(c) {
 }
 
 function logView(c) {
-  const ps = participants(c); if (!ui.logPerson || !ps.find(p => p.id === ui.logPerson)) ui.logPerson = ps.find(p => p.id === me) ? me : ps[0]?.id;
+  if (goalOf(c, me) <= 0) return `<div class="card empty">Je doet niet mee aan deze challenge.</div>`;
+  ui.logPerson = me;
   const pid = ui.logPerson, unit = c.unit || 'reps';
   if (ui.logDate < c.start || ui.logDate > c.finish) ui.logDate = todayStr() >= c.start && todayStr() <= c.finish ? todayStr() : c.start;
   const L = logsOf(c.id, pid), cur = Number(L[ui.logDate] || 0), idx = diffDays(c.start, ui.logDate), dt = target(c, pid, idx);
   let h = `<div class="card"><h2>${esc(unit[0].toUpperCase() + unit.slice(1))} loggen</h2>
-    ${ps.length > 1 ? `<div class="seg">${ps.map(p => `<button class="${p.id === pid ? 'on' : ''}" data-lp="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : ''}
-    <div class="row sm"><span class="mute">${dayLabel(ui.logDate)}</span><span>Al gedaan: <b>${fmt(cur)}</b> / ${fmt(dt)}</span></div>
+        <div class="row sm"><span class="mute">${dayLabel(ui.logDate)}</span><span>Al gedaan: <b>${fmt(cur)}</b> / ${fmt(dt)}</span></div>
     <div class="stepper"><button data-step="-5">−</button><input id="amount" type="number" inputmode="numeric" min="0" value="${ui.amount || ''}" placeholder="0"><button data-step="5">+</button></div>
     <div class="quick">${[10, 20, 25, 50].map(n => `<button data-quick="${n}">+${n}</button>`).join('')}</div>
     <button class="btn" data-act="add">Toevoegen</button>
-    <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost sm" style="flex:1" data-act="setday">Dagtotaal corrigeren</button>${pid !== me ? `<span class="xs mute" style="flex:1">Je logt voor ${esc(mem(pid).name)}</span>` : ''}</div></div>`;
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost sm" style="flex:1" data-act="setday">Dagtotaal corrigeren</button></div></div>`;
   // calendar
   const first = new Date(c.start + 'T12:00:00').getDay(), offset = (first + 6) % 7, n = daysOf(c), t = todayStr();
   h += `<div class="card"><div class="row"><h2 style="margin:0">Kalender</h2><span class="xs mute">tik op een dag</span></div><div class="cal" style="margin-top:12px">${['ma','di','wo','do','vr','za','zo'].map(d => `<div class="wd">${d}</div>`).join('')}${'<div></div>'.repeat(offset)}
@@ -412,7 +412,7 @@ function clubView() {
     <button class="btn" data-act="share">Deel uitnodigingslink</button></div>`;
   h += `<div class="card"><h2>Challenges</h2>${challenges().map(c => `<div class="list-item"><div style="flex:1"><b>${esc(c.name)}</b><div class="xs mute">${dayLabel(c.start)} – ${dayLabel(c.finish)} · ${esc(c.unit || 'reps')}${c.archived ? ' · archief' : ''}</div></div><button class="btn ghost sm" data-editch="${c.id}">Bewerk</button></div>`).join('') || '<div class="mute sm">Nog geen challenges.</div>'}
     <div style="margin-top:12px"><button class="btn" data-act="newch">+ Nieuwe challenge</button></div><p class="xs mute">Je kunt meerdere challenges tegelijk doen, bijvoorbeeld push-ups én kilometers wandelen.</p></div>`;
-  h += `<div class="card"><h2>Leden</h2>${members().map(m => `<div class="list-item">${av(m)}<b style="flex:1">${esc(m.name)}${m.id === me ? ' <span class="mute xs">(jij)</span>' : ''}</b><button class="btn ghost sm" data-editm="${m.id}">Bewerk</button></div>`).join('')}
+  h += `<div class="card"><h2>Leden</h2>${members().map(m => `<div class="list-item">${av(m)}<b style="flex:1">${esc(m.name)}${m.id === me ? ' <span class="mute xs">(jij)</span>' : ''}</b>${m.id === me ? `<button class="btn ghost sm" data-editm="${m.id}">Bewerk</button>` : ''}</div>`).join('')}
     <div style="margin-top:12px"><button class="btn ghost" data-act="addmember">+ Lid toevoegen</button></div></div>`;
   h += `<div class="card"><h2>Dagelijkse herinnering</h2><p class="sm mute" style="margin-top:-6px">Zet een terugkerende melding in je agenda (iPhone of Google). Werkt ook als de app dicht is.</p>
     <div class="row" style="gap:10px"><input class="inp" id="remtime" type="time" value="09:00" style="flex:1"><button class="btn sm" data-act="reminder">Toevoegen aan agenda</button></div></div>`;
@@ -500,16 +500,15 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.tab) { ui.tab = d.tab; closeSheet(); render(); window.scrollTo(0, 0); return; }
   if (d.cid) { ui.cid = d.cid; localStorage.setItem('cc-cid', d.cid); render(); return; }
-  if (d.me) { me = d.me; localStorage.setItem('cc-me', me); closeSheet(); render(); return; }
-  if (d.lp) { ui.logPerson = d.lp; render(); return; }
-  if (d.day) { ui.logDate = d.day; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (d.me) { if (me && (S.members || {})[me]) return; me = d.me; localStorage.setItem('cc-me', me); closeSheet(); render(); return; }
+    if (d.day) { ui.logDate = d.day; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
   if (d.step || d.quick) { const el = $('#amount'); const v = Math.max(0, (parseInt(el.value, 10) || 0) + Number(d.step || d.quick)); el.value = v || ''; ui.amount = v; return; }
   if (d.react) { const cur = (S.feed?.[d.react]?.reactions || {})[me]; write(`/feed/${d.react}/reactions/${me}`, cur === d.e ? null : d.e); return; }
   if (d.del) { write('/feed/' + d.del, null); return; }
   if (d.editch) return challengeSheet(d.editch);
-  if (d.editm) return memberSheet(d.editm);
+  if (d.editm) return d.editm === me && memberSheet(d.editm);
   switch (d.act) {
-    case 'who': return sheet(`<h2>Wie ben jij?</h2><div class="who">${members().map(m => `<button data-me="${m.id}">${av(m, 'lg')}${esc(m.name)}</button>`).join('')}</div>`);
+    case 'who': return sheet(`<div class="row" style="justify-content:flex-start;gap:12px">${av(mem(me), 'lg')}<div><div class="eyebrow">INGELOGD ALS</div><b style="font-size:20px">${esc(mem(me).name)}</b></div></div><p class="sm mute">Je kunt alleen je eigen scores loggen en aanpassen. Verkeerde naam gekozen? Vraag de beheerder om hulp.</p><button class="btn ghost" data-tab="home">Sluiten</button>`);
     case 'add': return addLog(false);
     case 'setday': return addLog(true);
     case 'post': { const el = $('#msg'), text = el.value.trim(); if (!text) return; el.value = ''; el.blur(); write('/feed/' + uid(), {type: 'msg', by: me, text, ts: Date.now()}); return; }
